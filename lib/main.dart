@@ -1,4 +1,5 @@
-﻿import 'package:firebase_core/firebase_core.dart';
+﻿import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -10,10 +11,25 @@ import 'screens/book_detail_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 
+const String _appCheckDebugToken = String.fromEnvironment(
+  'APP_CHECK_DEBUG_TOKEN',
+);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
+  );
+  // Firebase AI Logic (Gemini) only accepts requests with a valid App Check
+  // token. Until the app is on Google Play (Play Integrity), we use the debug
+  // provider: its token must be added in the Firebase console under
+  // App Check > Apps > Manage debug tokens. For a release build, pass a
+  // registered token with --dart-define=APP_CHECK_DEBUG_TOKEN=<token>;
+  // the token is never committed. See docs/RELEASE.md.
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: AndroidDebugProvider(
+      debugToken: _appCheckDebugToken.isEmpty ? null : _appCheckDebugToken,
+    ),
   );
   runApp(const BookSwapApp());
 }
