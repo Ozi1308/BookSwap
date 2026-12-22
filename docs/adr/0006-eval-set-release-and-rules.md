@@ -1,9 +1,9 @@
 # ADR-006: Track B evaluation set, signed release APK and the ownerId rule
 
 **Date:** 2026-12-18
-**Author:** TODO (name)
+**Author:** TODO (Kübra)
 **Milestone:** P2
-**Commit / diff:** TODO (link to the commit or pull request on GitHub)
+**Commit / diff:** [cad7b9e](https://github.com/Ozi1308/BookSwap/commit/cad7b9ec333423fad0d011f08735b5b9f80fdbd1) (ownerId rule), [881155c](https://github.com/Ozi1308/BookSwap/commit/881155c3a0d587e737ea015c381b6d91000f91b1) (release signing), [36660aa](https://github.com/Ozi1308/BookSwap/commit/36660aa59aa0298d9b0855d3799bc832bbb6c692) (CI)
 
 ## Context
 P2 also asks for a draft evaluation (Track B: at least 20 questions with expected answers and
@@ -29,15 +29,34 @@ signing configuration and the rule change.
   another user (the improvement noted in ADR-001).
 
 ## Rejected suggestion(s)
-TODO (team): Claude offered building the signed APK in GitHub Actions with the keystore and the
+TODO (Kübra): Claude offered building the signed APK in GitHub Actions with the keystore and the
 Firebase files stored in GitHub Secrets. If you build locally, write why (e.g. fewer secrets to
 manage, and the keystore never leaves one laptop). Also add anything you changed in the
 evaluation cases.
 
 ## Verification
-TODO: pass rate from the app (e.g. "17/24 = 71%" with a screenshot); `apksigner verify
---print-certs` shows our certificate; the release APK installs on the emulator; the new rules are
-published in the Firebase console and an update with a different ownerId is denied.
+**Evaluation (run in the app on the Android emulator, 23 December, Zeynep Yalçın):**
+
+| Run | Pass rate | Finding |
+| --- | --- | --- |
+| 1 | 16 / 24 | 5 cases hit the Gemini free-tier rate limit (no answer), 3 real failures |
+| 2 | 20 / 24 | All 4 book-information cases failed: Google Books gives keyless requests a daily quota of 0 |
+| 3 | 24 / 24 | After switching `lookupBook` to Open Library |
+
+All answers are in `eval/results_p2.json` ([0e655f9](https://github.com/Ozi1308/BookSwap/commit/0e655f98d274293aed8b687764c2528f1edc256c)).
+Reading them shows two weak points the checks do not catch yet (p08: right price, wrong author;
+b03: right author, odd explanation); they are in the P3 plan.
+
+To make the evaluation run, two fixes were needed (Zeynep Yalçın):
+- [49fba43](https://github.com/Ozi1308/BookSwap/commit/49fba434ad3249c5567c6d3a23c4acb922fae725): Firebase App Check. Since November 2026
+  Firebase requires App Check for AI Logic; every Gemini request failed with "App Check token is
+  invalid". We use the App Check debug provider until the app is on Google Play.
+- [274244e](https://github.com/Ozi1308/BookSwap/commit/274244e82f3bc8c8e591855ba3d25a443a91f7d6): `lookupBook` uses Open Library instead
+  of Google Books, which needs an API key that we do not want in the app.
+
+CI is green on every P2 push. TODO (Kübra): the new rules are published in the Firebase console
+(screenshot). TODO: `apksigner verify --print-certs` shows our certificate and the release APK
+installs on the emulator (APK link may be added until 27 December).
 
 ## What I learned
-TODO (your own words).
+TODO (Kübra, your own words).

@@ -1,9 +1,9 @@
 # ADR-005: Build the Track A pipeline and on-device inference already in P2
 
 **Date:** 2026-12-18
-**Author:** TODO (name)
+**Author:** TODO (Elif)
 **Milestone:** P2
-**Commit / diff:** TODO (link to the commit or pull request on GitHub)
+**Commit / diff:** [5b6fb68](https://github.com/Ozi1308/BookSwap/commit/5b6fb6864d390875163b70ddf52ecd6926ec997b) (evaluation set), [7b0e35d](https://github.com/Ozi1308/BookSwap/commit/7b0e35dc54c0582723a8da7b130d6cae4ca7ea4f) (training script), [72c7576](https://github.com/Ozi1308/BookSwap/commit/72c7576551a30dadc7f046991f88ffdebeb34ffe) (on-device classifier)
 
 ## Context
 We are a team of four, so both AI tracks must be deep. Track A is our own condition classifier
@@ -11,7 +11,8 @@ We are a team of four, so both AI tracks must be deep. Track A is our own condit
 for the other one the report describes its status and plan. Our photo dataset is not collected yet.
 
 ## Prompt
-We asked Claude to build P2. Claude asked which deep track should run in the app in P2.
+We asked Claude to build P2. Claude asked which deep track should run in the app in P2, and
+recommended Track B, with Track A as a plan in the report.
 
 ## Decision
 We want both tracks in the app, so Track A is built now, ready for the data:
@@ -35,7 +36,11 @@ the slow part.
 The script ran end to end on synthetic random images (`--synthetic --no-pretrained`): grouped
 folds never share a book (an `assert` checks this), results files are written, and the TFLite
 file agreed with the Keras model on 20/20 images. As expected for random images, the model scored
-the same as the baseline, so these numbers are not results. TODO: real results after collecting photos.
+the same as the baseline, so these numbers are not results.
+
+The app builds and runs with the classifier code but without a model file: the listing form
+opens and works normally (checked on the Android emulator on 23 December, Zeynep Yalçın). TODO (Elif): plan for collecting photos (how many books, by when) and the real
+results after training.
 
 ## What I learned
-TODO (your own words, e.g. why the split is by book and why several seeds are needed).
+TODO (Elif, your own words, e.g. why the split is by book and why several seeds are needed).
