@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
+import '../ai/book_tools.dart';
 import '../ai/condition_classifier.dart';
-import '../ai/price_agent.dart' show CoverRecognizer;
+import '../ai/mock_price_assistant.dart';
+import '../ai/price_agent.dart';
 import '../ai/price_rules.dart';
 import '../providers/book_provider.dart';
 
@@ -30,6 +32,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
   bool _aiBusy = false;
   String? _aiMessage;
   ConditionPrediction? _conditionPrediction;
+  AgentResult? _priceResult;
 
   @override
   void initState() {
@@ -105,6 +108,56 @@ class _AddBookScreenState extends State<AddBookScreen> {
     });
   }
 
+  Future<void> _suggestPrice() async {
+    final title = _titleController.text.trim();
+    if (title.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter the book title first.')),
+      );
+      return;
+    }
+    setState(() {
+      _aiBusy = true;
+      _aiMessage = 'Asking the price assistant...';
+      _priceResult = null;
+    });
+    final listings = FirestoreListingSource();
+    final edition = _editionController.text.trim();
+    var result = await PriceAgent(listings: listings).ask(
+      'I want to sell "$title"'
+      '${edition.isEmpty ? '' : ', $edition'}'
+      ' in $_condition condition. What price should I ask?',
+    );
+    String? message;
+    if (result.error != null) {
+      // Gemini is not reachable: fall back to the mock assistant.
+      message = 'Gemini is not available, using offline mode.';
+      try {
+        result = await MockPriceAssistant(listings).suggest(
+          title: title,
+          edition: edition,
+          condition: _condition,
+        );
+      } catch (e) {
+        message = 'Price suggestion failed: $e';
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _aiBusy = false;
+      _aiMessage = message;
+      _priceResult = result;
+    });
+  }
+
+  void _usePrice(Map<String, Object?> range) {
+    final min = range['minPrice'] as num;
+    final max = range['maxPrice'] as num;
+    _priceController.text = ((min + max) / 2).round().toString();
+  }
+
   Future<void> _saveBook() async {
     final price = double.tryParse(_priceController.text.trim());
     if (_titleController.text.trim().isEmpty || price == null) {
@@ -131,6 +184,8 @@ class _AddBookScreenState extends State<AddBookScreen> {
 
   Widget _buildAiCard() {
     final prediction = _conditionPrediction;
+    final priceResult = _priceResult;
+    final range = priceResult?.toolPriceRange;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -187,6 +242,12 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 style: TextStyle(fontSize: 12),
               ),
             ],
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: _aiBusy ? null : _suggestPrice,
+              icon: const Icon(Icons.auto_awesome),
+              label: const Text('Suggest a price (AI)'),
+            ),
             if (_aiBusy) ...[
               const SizedBox(height: 8),
               const LinearProgressIndicator(),
@@ -194,6 +255,28 @@ class _AddBookScreenState extends State<AddBookScreen> {
             if (_aiMessage != null) ...[
               const SizedBox(height: 8),
               Text(_aiMessage!),
+            ],
+            if (priceResult != null && priceResult.error == null) ...[
+              const SizedBox(height: 8),
+              Text(
+                range == null
+                    ? 'No price range: not enough similar listings.'
+                    : 'Suggested range: ${range['minPrice']}–'
+                        '${range['maxPrice']} TL',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 4),
+              Text(priceResult.explanation),
+              const SizedBox(height: 4),
+              Text(
+                'Tools used: ${priceResult.toolCalls.map((c) => c.name).join(', ')}',
+                style: const TextStyle(fontSize: 12),
+              ),
+              if (range != null)
+                TextButton(
+                  onPressed: () => _usePrice(range),
+                  child: const Text('Use the middle of this range'),
+                ),
             ],
           ],
         ),

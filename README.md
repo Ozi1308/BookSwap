@@ -9,6 +9,18 @@ COMP 205 term project – BookSwap: second-hand textbooks with an AI price guide
 - Book details view (`book_detail_screen.dart`)
 - Navigation with `go_router` and state management with `Provider`
 
+## Features (P2: AI progress)
+- **Track B (deep, runs in the app):** on "List a Textbook", a cover photo is read by Gemini
+  (structured JSON) and fills title/author/edition; "Suggest a price (AI)" runs a tool-calling
+  agent with `lookupBook` (Google Books) and `searchSimilarListings` (BookSwap listings). The price
+  range is computed by our code (`lib/ai/price_rules.dart`); without Gemini, an offline mock gives
+  the same range (`lib/ai/mock_price_assistant.dart`).
+- **Track A (deep, pipeline ready):** on-device condition classifier (`lib/ai/condition_classifier.dart`)
+  and training/evaluation script (`ml/track_a/`). Waiting for the photo dataset.
+- **Evaluation:** 24 Track B cases in `assets/eval/track_b_eval.json`; run them in the app with the
+  ✓ button on the home screen (`/ai-eval`).
+- **Release:** signed APK, see `docs/RELEASE.md`.
+
 ## AI tracks
 Our team has 4 members, so both tracks are deep (see `docs/data_plan.md`):
 - **Deep track A (own model):** condition classifier (Like New / Good / Fair) from photos of the book, running on the phone.
@@ -18,6 +30,9 @@ Our team has 4 members, so both tracks are deep (see `docs/data_plan.md`):
 - [ADR-001: Keep the deployed Firestore security rules in the repository](docs/adr/0001-firestore-security-rules.md)
 - [ADR-002: Choose two deep AI tracks and write the data plan](docs/adr/0002-ai-tracks-and-data-plan.md)
 - [ADR-003: Remove the old architecture ADRs](docs/adr/0003-remove-old-adrs.md)
+- [ADR-004: Track B price agent with Firebase AI Logic](docs/adr/0004-track-b-price-agent.md)
+- [ADR-005: Track A pipeline and on-device inference](docs/adr/0005-track-a-condition-classifier.md)
+- [ADR-006: Evaluation set, signed release APK and the ownerId rule](docs/adr/0006-eval-set-release-and-rules.md)
 
 ## Team Members
 - Osman Büyükpoyraz
@@ -28,4 +43,6 @@ Our team has 4 members, so both tracks are deep (see `docs/data_plan.md`):
 ## Running Locally
 1. Install dependencies: `flutter pub get`
 2. Configure Firebase (`lib/firebase_options.dart`)
-3. Run the app: `flutter run`
+3. In the Firebase console, open **AI Logic** and enable the **Gemini Developer API** (free).
+4. Run the app: `flutter run`
+5. Tests: `flutter analyze` and `flutter test`

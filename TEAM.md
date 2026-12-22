@@ -10,7 +10,7 @@ Doesn't Matter
 BookSwap: second-hand textbooks with an AI price guide
 
 ## Track
-Track B: Generative AI (deep track: Gemini via Cloud Functions; light track: ML Kit OCR / ISBN barcode scanning)
+Both tracks deep (team of 4): Track A, own condition classifier on the phone (LiteRT); Track B, Gemini via Firebase AI Logic: cover recognition and a price agent with two tools
 
 ## Members
 | Name Surname | Student ID | GitHub Username | Role |
