@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Release builds need this for Firebase, Gemini and Google Books. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="bookswap"
         android:name="${applicationName}"

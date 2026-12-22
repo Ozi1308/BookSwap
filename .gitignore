@@ -57,3 +57,8 @@ ios/Runner/GoogleService-Info.plist
 # Track A photos - never commit (see ml/track_a/README.md)
 ml/track_a/data/
 assets/models/smoke_test_*
+
+# Release signing - never commit
+android/key.properties
+*.jks
+*.keystore
