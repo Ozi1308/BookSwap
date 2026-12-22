@@ -1,6 +1,11 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+
+import '../ai/price_agent.dart' show CoverRecognizer;
 import '../providers/book_provider.dart';
 
 class AddBookScreen extends StatefulWidget {
@@ -17,6 +22,11 @@ class _AddBookScreenState extends State<AddBookScreen> {
   final TextEditingController _priceController = TextEditingController();
   String _condition = 'Good';
 
+  // AI helper (Track B: Gemini reads the cover).
+  Uint8List? _photo;
+  bool _aiBusy = false;
+  String? _aiMessage;
+
   @override
   void dispose() {
     _titleController.dispose();
@@ -26,11 +36,59 @@ class _AddBookScreenState extends State<AddBookScreen> {
     super.dispose();
   }
 
+  Future<void> _pickPhoto(ImageSource source) async {
+    final file = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: 1024,
+      imageQuality: 85,
+    );
+    if (file == null) {
+      return;
+    }
+    final bytes = await file.readAsBytes();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _photo = bytes;
+      _aiBusy = true;
+      _aiMessage = 'Reading the cover...';
+    });
+
+    // Track B: Gemini reads the cover and returns structured JSON.
+    String message;
+    try {
+      final info = await CoverRecognizer().recognize(
+        bytes,
+        file.mimeType ?? 'image/jpeg',
+      );
+      if (info == null) {
+        message = 'Could not read the cover. Please type the details.';
+      } else {
+        if (info.title.isNotEmpty) _titleController.text = info.title;
+        if (info.author.isNotEmpty) _authorController.text = info.author;
+        if (info.edition.isNotEmpty) _editionController.text = info.edition;
+        message = 'AI filled in the details. Please check them.';
+      }
+    } catch (e) {
+      message = 'Cover recognition failed: $e';
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _aiBusy = false;
+      _aiMessage = message;
+    });
+  }
+
   Future<void> _saveBook() async {
     final price = double.tryParse(_priceController.text.trim());
     if (_titleController.text.trim().isEmpty || price == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a book title and valid price.')),
+        const SnackBar(
+          content: Text('Please enter a book title and valid price.'),
+        ),
       );
       return;
     }
@@ -48,6 +106,62 @@ class _AddBookScreenState extends State<AddBookScreen> {
     }
   }
 
+  Widget _buildAiCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('AI helper', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            const Text(
+              'The cover photo is sent to Google Gemini to read the title.',
+              style: TextStyle(fontSize: 12),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed:
+                        _aiBusy ? null : () => _pickPhoto(ImageSource.camera),
+                    icon: const Icon(Icons.photo_camera),
+                    label: const Text('Camera'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed:
+                        _aiBusy ? null : () => _pickPhoto(ImageSource.gallery),
+                    icon: const Icon(Icons.photo_library),
+                    label: const Text('Gallery'),
+                  ),
+                ),
+              ],
+            ),
+            if (_photo != null) ...[
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.memory(_photo!, height: 140, fit: BoxFit.cover),
+              ),
+            ],
+            if (_aiBusy) ...[
+              const SizedBox(height: 8),
+              const LinearProgressIndicator(),
+            ],
+            if (_aiMessage != null) ...[
+              const SizedBox(height: 8),
+              Text(_aiMessage!),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isLoading = context.watch<BookProvider>().isLoading;
@@ -58,6 +172,8 @@ class _AddBookScreenState extends State<AddBookScreen> {
         padding: const EdgeInsets.all(16),
         child: ListView(
           children: [
+            _buildAiCard(),
+            const SizedBox(height: 12),
             TextField(
               controller: _titleController,
               decoration: const InputDecoration(
@@ -83,13 +199,18 @@ class _AddBookScreenState extends State<AddBookScreen> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              // The key makes the field show a value set by the AI.
+              key: ValueKey<String>(_condition),
               initialValue: _condition,
               decoration: const InputDecoration(
                 labelText: 'Condition',
                 border: OutlineInputBorder(),
               ),
               items: const <DropdownMenuItem<String>>[
-                DropdownMenuItem<String>(value: 'Like New', child: Text('Like New')),
+                DropdownMenuItem<String>(
+                  value: 'Like New',
+                  child: Text('Like New'),
+                ),
                 DropdownMenuItem<String>(value: 'Good', child: Text('Good')),
                 DropdownMenuItem<String>(value: 'Fair', child: Text('Fair')),
               ],

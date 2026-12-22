@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>BookSwap uses the camera to photograph the book you want to sell.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>BookSwap reads a book photo you choose from your gallery.</string>
 </dict>
 </plist>
