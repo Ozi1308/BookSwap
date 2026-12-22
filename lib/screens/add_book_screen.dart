@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
+import '../ai/condition_classifier.dart';
 import '../ai/price_agent.dart' show CoverRecognizer;
+import '../ai/price_rules.dart';
 import '../providers/book_provider.dart';
 
 class AddBookScreen extends StatefulWidget {
@@ -22,10 +24,22 @@ class _AddBookScreenState extends State<AddBookScreen> {
   final TextEditingController _priceController = TextEditingController();
   String _condition = 'Good';
 
-  // AI helper (Track B: Gemini reads the cover).
+  // AI helpers (Track A: condition model on the phone, Track B: Gemini).
+  final ConditionClassifier _classifier = ConditionClassifier();
   Uint8List? _photo;
   bool _aiBusy = false;
   String? _aiMessage;
+  ConditionPrediction? _conditionPrediction;
+
+  @override
+  void initState() {
+    super.initState();
+    _classifier.load().then((_) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -33,6 +47,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
     _authorController.dispose();
     _editionController.dispose();
     _priceController.dispose();
+    _classifier.close();
     super.dispose();
   }
 
@@ -53,7 +68,11 @@ class _AddBookScreenState extends State<AddBookScreen> {
       _photo = bytes;
       _aiBusy = true;
       _aiMessage = 'Reading the cover...';
+      _conditionPrediction = null;
     });
+
+    // Track A: our own model, on the phone (no network).
+    final prediction = _classifier.classify(bytes);
 
     // Track B: Gemini reads the cover and returns structured JSON.
     String message;
@@ -79,6 +98,10 @@ class _AddBookScreenState extends State<AddBookScreen> {
     setState(() {
       _aiBusy = false;
       _aiMessage = message;
+      _conditionPrediction = prediction;
+      if (prediction != null && kConditions.contains(prediction.label)) {
+        _condition = prediction.label;
+      }
     });
   }
 
@@ -107,6 +130,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
   }
 
   Widget _buildAiCard() {
+    final prediction = _conditionPrediction;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -116,7 +140,8 @@ class _AddBookScreenState extends State<AddBookScreen> {
             Text('AI helper', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
             const Text(
-              'The cover photo is sent to Google Gemini to read the title.',
+              'The cover photo is sent to Google Gemini to read the title. '
+              'The condition is predicted on your phone.',
               style: TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 8),
@@ -146,6 +171,20 @@ class _AddBookScreenState extends State<AddBookScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Image.memory(_photo!, height: 140, fit: BoxFit.cover),
+              ),
+            ],
+            if (prediction != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Condition model: ${prediction.label} '
+                '(${(prediction.confidence * 100).toStringAsFixed(0)}%). '
+                'You can change it below.',
+              ),
+            ] else if (_photo != null && !_classifier.isReady) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Condition model is not in this build yet (Track A, see README).',
+                style: TextStyle(fontSize: 12),
               ),
             ],
             if (_aiBusy) ...[
