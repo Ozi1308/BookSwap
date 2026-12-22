@@ -1,5 +1,5 @@
 // The two tools of the Track B price agent:
-//   1. lookupBook: public book metadata from the Google Books API.
+//   1. lookupBook: public book metadata from Open Library.
 //   2. searchSimilarListings: similar BookSwap listings + a code-computed range.
 import 'dart:convert';
 
@@ -80,18 +80,19 @@ Future<Map<String, Object?>> searchSimilarListingsTool(
   };
 }
 
-/// Public book metadata from Google Books. No API key is needed for the small
-/// number of requests we make.
+/// Public book metadata from Open Library (openlibrary.org), free and with no
+/// API key. Google Books gives keyless requests a daily quota of 0, so it
+/// cannot be used without putting a key in the app.
 class BookLookup {
   final http.Client client;
 
   BookLookup({http.Client? client}) : client = client ?? http.Client();
 
   Future<Map<String, Object?>> lookup(String query) async {
-    final uri = Uri.https('www.googleapis.com', '/books/v1/volumes', {
+    final uri = Uri.https('openlibrary.org', '/search.json', {
       'q': query,
-      'maxResults': '3',
-      'printType': 'books',
+      'limit': '3',
+      'fields': 'title,author_name,first_publish_year,publisher',
     });
     try {
       final response =
@@ -102,21 +103,19 @@ class BookLookup {
         };
       }
       final body = jsonDecode(response.body) as Map<String, dynamic>;
-      final items = (body['items'] as List<dynamic>?) ?? <dynamic>[];
+      final docs = (body['docs'] as List<dynamic>?) ?? <dynamic>[];
       return <String, Object?>{
-        'results': items.map((item) {
-          final info = Map<String, dynamic>.from(
-            (item as Map)['volumeInfo'] as Map? ?? <String, dynamic>{},
-          );
+        'results': docs.map((doc) {
+          final info = Map<String, dynamic>.from(doc as Map);
+          final publishers = (info['publisher'] as List<dynamic>?) ?? <dynamic>[];
           return <String, Object?>{
             'title': info['title'],
-            'subtitle': info['subtitle'],
-            'authors': info['authors'],
-            'publisher': info['publisher'],
-            'publishedDate': info['publishedDate'],
+            'authors': info['author_name'],
+            'firstPublishYear': info['first_publish_year'],
+            'publisher': publishers.isEmpty ? null : publishers.first,
           };
         }).toList(),
-        'source': 'Google Books API',
+        'source': 'Open Library',
       };
     } catch (e) {
       return <String, Object?>{'error': 'Book lookup failed: $e'};
