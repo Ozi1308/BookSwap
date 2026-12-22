@@ -63,8 +63,8 @@ Future<Map<String, Object?>> searchSimilarListingsTool(
   final estimate = estimatePrice(similar, condition);
   return <String, Object?>{
     'listingCount': similar.length,
-    // At most 10 examples go to the model; titles are user data.
-    'listings': similar.take(10).map((l) => l.toJson()).toList(),
+    // At most 5 examples go to the model; titles are user data.
+    'listings': similar.take(5).map((l) => l.toJson()).toList(),
     'priceRange': estimate == null
         ? null
         : <String, Object?>{
