@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'providers/book_provider.dart';
 import 'screens/add_book_screen.dart';
+import 'screens/ai_eval_screen.dart';
 import 'screens/book_detail_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
@@ -49,6 +50,10 @@ class BookSwapApp extends StatelessWidget {
               GoRoute(
                 path: '/add-book',
                 builder: (context, state) => const AddBookScreen(),
+              ),
+              GoRoute(
+                path: '/ai-eval',
+                builder: (context, state) => const AiEvalScreen(),
               ),
               GoRoute(
                 path: '/book/:id',
