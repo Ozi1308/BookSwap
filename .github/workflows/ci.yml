@@ -17,7 +17,7 @@ jobs:
       - run: flutter pub get
       - name: Create placeholder firebase_options.dart for CI
         run: |
-          cat << 'EOF' > lib/firebase_options.dart
+          cat << 'EOF2' > lib/firebase_options.dart
           import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 
           class DefaultFirebaseOptions {
@@ -28,6 +28,20 @@ jobs:
                   projectId: 'ci-placeholder-project',
                 );
           }
-          EOF
+          EOF2
       - run: flutter analyze
+      # Unit tests include the price rules, the Track B evaluation set
+      # (expected ranges must match the Dart price code) and the offline mock.
       - run: flutter test
+
+  track-b-eval-set:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Evaluation set is up to date with the fixture
+        run: |
+          python eval/build_eval_set.py
+          git diff --exit-code assets/eval/track_b_eval.json
