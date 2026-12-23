@@ -1,7 +1,7 @@
 # ADR-005: Build the Track A pipeline and on-device inference already in P2
 
 **Date:** 2026-12-18
-**Author:** TODO (Elif)
+**Author:** Elif Sena Yiğit
 **Milestone:** P2
 **Commit / diff:** [5b6fb68](https://github.com/Ozi1308/BookSwap/commit/5b6fb6864d390875163b70ddf52ecd6926ec997b) (evaluation set), [7b0e35d](https://github.com/Ozi1308/BookSwap/commit/7b0e35dc54c0582723a8da7b130d6cae4ca7ea4f) (training script), [72c7576](https://github.com/Ozi1308/BookSwap/commit/72c7576551a30dadc7f046991f88ffdebeb34ffe) (on-device classifier)
 
@@ -39,8 +39,14 @@ file agreed with the Keras model on 20/20 images. As expected for random images,
 the same as the baseline, so these numbers are not results.
 
 The app builds and runs with the classifier code but without a model file: the listing form
-opens and works normally (checked on the Android emulator on 23 December, Zeynep Yalçın). TODO (Elif): plan for collecting photos (how many books, by when) and the real
-results after training.
-
+opens and works normally (checked on the Android emulator on 23 December, Zeynep Yalçın).Photo collection is planned across all four team members,
+aiming for ~30–45 unique books (10–15 per class: Like New, Good, Fair) from personal shelves and campus, 
+with 3–4 photos per book (~100–150 labeled images) under agreed labeling criteria by January 3, 2027, and the real results will be added after training.
+ 
 ## What I learned
-TODO (Elif, your own words, e.g. why the split is by book and why several seeds are needed).
+Splitting by book prevents data leakage: if photos of the same book appeared in both train and test sets, the model would recognize
+the book itself rather than its condition and fail on unseen listings. Grouped 5-fold cross-validation ensures every test book 
+is completely new to the model. Running 5 random seeds is also necessary because neural network training has inherent randomness;
+reporting the mean ± 95% CI (and bootstrap) across seeds shows whether the performance is stable rather than a lucky run.
+Finally, checking TFLite parity against Keras (20/20) helps catch silent conversion issues before on-device inference, 
+while the baseline gives a clear reference to confirm the model is actually learning.
