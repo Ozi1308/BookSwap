@@ -1,7 +1,7 @@
 # ADR-006: Track B evaluation set, signed release APK and the ownerId rule
 
 **Date:** 2026-12-18
-**Author:** TODO (Kübra)
+**Author:** Kübra Ercan
 **Milestone:** P2
 **Commit / diff:** [cad7b9e](https://github.com/Ozi1308/BookSwap/commit/cad7b9ec333423fad0d011f08735b5b9f80fdbd1) (ownerId rule), [881155c](https://github.com/Ozi1308/BookSwap/commit/881155c3a0d587e737ea015c381b6d91000f91b1) (release signing), [36660aa](https://github.com/Ozi1308/BookSwap/commit/36660aa59aa0298d9b0855d3799bc832bbb6c692) (CI)
 
@@ -29,10 +29,7 @@ signing configuration and the rule change.
   another user (the improvement noted in ADR-001).
 
 ## Rejected suggestion(s)
-TODO (Kübra): Claude offered building the signed APK in GitHub Actions with the keystore and the
-Firebase files stored in GitHub Secrets. If you build locally, write why (e.g. fewer secrets to
-manage, and the keystore never leaves one laptop). Also add anything you changed in the
-evaluation cases.
+Claude suggested building the signed release APK on GitHub Actions by storing our keystore and Firebase config files in GitHub Secrets. We rejected this and chose to build it locally instead, because managing secrets in CI adds extra risk and we wanted the signing key to stay on one laptop. We also switched `lookupBook` to Open Library instead of keeping keyless Google Books queries, since Google Books gave 0 daily requests without an API key.
 
 ## Verification
 **Evaluation (run in the app on the Android emulator, 23 December, Zeynep Yalçın):**
@@ -54,9 +51,8 @@ To make the evaluation run, two fixes were needed (Zeynep Yalçın):
 - [274244e](https://github.com/Ozi1308/BookSwap/commit/274244e82f3bc8c8e591855ba3d25a443a91f7d6): `lookupBook` uses Open Library instead
   of Google Books, which needs an API key that we do not want in the app.
 
-CI is green on every P2 push. TODO (Kübra): the new rules are published in the Firebase console
-(screenshot). TODO: `apksigner verify --print-certs` shows our certificate and the release APK
+CI is green on every P2 push. The new Firestore rules are published in the Firebase console (bookswap-cfbb3; screenshot attached in the report). TODO: `apksigner verify --print-certs` shows our certificate and the release APK
 installs on the emulator (APK link may be added until 27 December).
 
 ## What I learned
-TODO (Kübra, your own words).
+I learned that updating `firestore.rules` in the repository is not enough on its own; we also have to publish the rules in the Firebase Console so the protection is actually active. I also saw that keeping the signing key local is simpler and safer than putting it in CI secrets, and that external API limits (like Google Books without a key) can break our evaluation tests even when the AI logic works fine.
