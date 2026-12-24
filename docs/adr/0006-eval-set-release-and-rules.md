@@ -51,8 +51,14 @@ To make the evaluation run, two fixes were needed (Zeynep Yalçın):
 - [274244e](https://github.com/Ozi1308/BookSwap/commit/274244e82f3bc8c8e591855ba3d25a443a91f7d6): `lookupBook` uses Open Library instead
   of Google Books, which needs an API key that we do not want in the app.
 
-CI is green on every P2 push. The new Firestore rules are published in the Firebase console (bookswap-cfbb3; screenshot attached in the report). TODO: `apksigner verify --print-certs` shows our certificate and the release APK
-installs on the emulator (APK link may be added until 27 December).
+CI is green on every P2 push. The new Firestore rules are published in the Firebase console (bookswap-cfbb3; screenshot attached in the report).
+
+**Signed release APK (25 December, Zeynep Yalçın):** [BookSwap-p2.apk](https://github.com/Ozi1308/BookSwap/releases/tag/p2),
+built locally with our key. `apksigner verify --print-certs` shows
+`CN=BookSwap Team 07, OU=COMP 205, O=Abdullah Gul University, L=Kayseri, ST=Kayseri, C=TR`
+(not the debug key). Installed on the Android emulator (API 37): sign-in, the listings feed and
+the AI price helper work, and Gemini called both tools. The first build ran in offline mode
+because the App Check debug token was passed incompletely; with the full registered token it worked.
 
 ## What I learned
 I learned that updating `firestore.rules` in the repository is not enough on its own; we also have to publish the rules in the Firebase Console so the protection is actually active. I also saw that keeping the signing key local is simpler and safer than putting it in CI secrets, and that external API limits (like Google Books without a key) can break our evaluation tests even when the AI logic works fine.
