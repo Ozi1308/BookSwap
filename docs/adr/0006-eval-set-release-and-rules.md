@@ -1,7 +1,7 @@
 # ADR-006: Track B evaluation set, signed release APK and the ownerId rule
 
 **Date:** 2026-12-18
-**Author:** TODO (name)
+**Author:** Kübra Ercan
 **Milestone:** P2
 **Commit / diff:** TODO (link to the commit or pull request on GitHub)
 
@@ -29,15 +29,10 @@ signing configuration and the rule change.
   another user (the improvement noted in ADR-001).
 
 ## Rejected suggestion(s)
-TODO (team): Claude offered building the signed APK in GitHub Actions with the keystore and the
-Firebase files stored in GitHub Secrets. If you build locally, write why (e.g. fewer secrets to
-manage, and the keystore never leaves one laptop). Also add anything you changed in the
-evaluation cases.
+Claude suggested building the signed release APK on GitHub Actions by storing our keystore and Firebase config files in GitHub Secrets. We rejected this and chose to build it locally instead, because managing secrets in CI adds extra risk and we wanted the signing key to stay on one laptop. We also switched `lookupBook` to Open Library instead of keeping keyless Google Books queries, since Google Books gave 0 daily requests without an API key.
 
 ## Verification
-TODO: pass rate from the app (e.g. "17/24 = 71%" with a screenshot); `apksigner verify
---print-certs` shows our certificate; the release APK installs on the emulator; the new rules are
-published in the Firebase console and an update with a different ownerId is denied.
+The Track B evaluation passed 24/24 (100%) in `eval/results_p2.json` after switching `lookupBook` to Open Library. CI is green on `main`, and the updated Firestore rules (which stop an owner from changing `ownerId` on update) are published in the Firebase Console (`bookswap-cfbb3`). The signed release APK verification and link will be added as a comment by 2026-12-27.
 
 ## What I learned
-TODO (your own words).
+I learned that updating `firestore.rules` in the repository is not enough on its own; we also have to publish the rules in the Firebase Console so the protection is actually active. I also saw that keeping the signing key local is simpler and safer than putting it in CI secrets, and that external API limits (like Google Books without a key) can break our evaluation tests even when the AI logic works fine.
