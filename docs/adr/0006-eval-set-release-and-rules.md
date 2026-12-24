@@ -29,7 +29,7 @@ signing configuration and the rule change.
   another user (the improvement noted in ADR-001).
 
 ## Rejected suggestion(s)
-Claude suggested building the signed release APK on GitHub Actions by storing our keystore and Firebase config files in GitHub Secrets. We rejected this and chose to build it locally instead, because managing secrets in CI adds extra risk and we wanted the signing key to stay on one laptop. We also switched `lookupBook` to Open Library instead of keeping keyless Google Books queries, since Google Books gave 0 daily requests without an API key.
+Claude suggested building the signed release APK on GitHub Actions by storing our keystore and Firebase config files in GitHub Secrets. We rejected this and chose to build it locally instead, because managing secrets in CI adds extra risk and we wanted the signing key to stay on one laptop. We also replaced Claude's first lookupBook implementation, which used keyless Google Books queries, after our evaluation showed that Google Books gives 0 daily requests without an API key.
 
 ## Verification
 **Evaluation (run in the app on the Android emulator, 23 December, Zeynep Yalçın):**
