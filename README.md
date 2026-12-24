@@ -12,7 +12,7 @@ COMP 205 term project – BookSwap: second-hand textbooks with an AI price guide
 ## Features (P2: AI progress)
 - **Track B (deep, runs in the app):** on "List a Textbook", a cover photo is read by Gemini
   (structured JSON) and fills title/author/edition; "Suggest a price (AI)" runs a tool-calling
-  agent with `lookupBook` (Google Books) and `searchSimilarListings` (BookSwap listings). The price
+  agent with `lookupBook` (Open Library) and `searchSimilarListings` (BookSwap listings). The price
   range is computed by our code (`lib/ai/price_rules.dart`); without Gemini, an offline mock gives
   the same range (`lib/ai/mock_price_assistant.dart`).
 - **Track A (deep, pipeline ready):** on-device condition classifier (`lib/ai/condition_classifier.dart`)

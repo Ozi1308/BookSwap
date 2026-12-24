@@ -130,6 +130,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
     );
     String? message;
     if (result.error != null) {
+      debugPrint('PriceAgent error: ${result.error}');
       // Gemini is not reachable: fall back to the mock assistant.
       message = 'Gemini is not available, using offline mode.';
       try {

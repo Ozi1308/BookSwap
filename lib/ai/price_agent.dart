@@ -103,8 +103,8 @@ class PriceAgent {
 
   static final FunctionDeclaration _lookupBookDecl = FunctionDeclaration(
     'lookupBook',
-    'Looks up public metadata (title, authors, publisher, date) of a book '
-        'in Google Books.',
+    'Looks up public metadata (title, authors, publisher, first publish '
+        'year) of a book in Open Library.',
     parameters: <String, Schema>{
       'query': Schema.string(
         description: 'Title and/or author of the book, or an ISBN.',

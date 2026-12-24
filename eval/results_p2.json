@@ -1,0 +1,262 @@
+{
+  "date": "2026-12-22T22:26:13.394593",
+  "model": "gemini-3.5-flash-lite",
+  "passed": 24,
+  "total": 24,
+  "cases": [
+    {
+      "id": "p01",
+      "category": "price",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Introduction to Algorithms\", \"author\": \"Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein\", \"edition\": \"4th Edition\", \"condition\": \"Good\", \"minPrice\": 1010, \"maxPrice\": 1370, \"explanation\": \"Based on similar Good condition listings on BookSwap, the recommended price range is 1010 TL to 1370 TL.\"}"
+    },
+    {
+      "id": "p02",
+      "category": "price",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Introduction to Algorithms\", \"author\": \"Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein\", \"edition\": \"4th Edition\", \"condition\": \"Like New\", \"minPrice\": 1190, \"maxPrice\": 1610, \"explanation\": \"Based on similar listings for the 4th edition in Like New condition, the suggested price range is between 1190 TL and 1610 TL.\"}"
+    },
+    {
+      "id": "p03",
+      "category": "price",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Introduction to Algorithms\", \"author\": \"Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein\", \"edition\": \"4th Edition\", \"condition\": \"Fair\", \"minPrice\": 775, \"maxPrice\": 1045, \"explanation\": \"Based on similar listings for copies in fair condition, you can list your textbook between 775 TL and 1045 TL.\"}"
+    },
+    {
+      "id": "p04",
+      "category": "price",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Calculus: Early Transcendentals\", \"author\": \"James Stewart\", \"edition\": \"8th Edition\", \"condition\": \"Like New\", \"minPrice\": 810, \"maxPrice\": 1095, \"explanation\": \"Based on similar listings for this textbook in Like New condition, the suggested price ranges between 810 TL and 1095 TL.\"}"
+    },
+    {
+      "id": "p05",
+      "category": "price",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Physics for Scientists and Engineers\", \"author\": \"Raymond A. Serway, Chris Vuille\", \"edition\": \"10th Edition\", \"condition\": \"Good\", \"minPrice\": 595, \"maxPrice\": 805, \"explanation\": \"Based on similar listings, the estimated price for this textbook in good condition ranges from 595 TL to 805 TL.\"}"
+    },
+    {
+      "id": "p06",
+      "category": "price",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Digital Design\", \"author\": null, \"edition\": \"6th Edition\", \"condition\": \"Fair\", \"minPrice\": 330, \"maxPrice\": 445, \"explanation\": \"Based on 4 similar listings on BookSwap, the estimated price for this textbook in Fair condition ranges from 330 TL to 445 TL.\"}"
+    },
+    {
+      "id": "p07",
+      "category": "price",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Linear Algebra and Its Applications\", \"author\": \"David C. Lay\", \"edition\": \"5th Edition\", \"condition\": \"Good\", \"minPrice\": 390, \"maxPrice\": 525, \"explanation\": \"Based on similar listings in Good condition on BookSwap, the recommended price ranges from 390 TL to 525 TL.\"}"
+    },
+    {
+      "id": "p08",
+      "category": "price",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Probability and Statistics for Engineers and Scientists\", \"author\": \"Jay L. Devore\", \"edition\": \"9th Edition\", \"condition\": \"Good\", \"minPrice\": 470, \"maxPrice\": 635, \"explanation\": \"Based on similar listings in good condition, the recommended price range is 470 to 635 TL.\"}"
+    },
+    {
+      "id": "p09",
+      "category": "price",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Discrete Mathematics and Its Applications\", \"author\": null, \"edition\": \"8th Edition\", \"condition\": \"Like New\", \"minPrice\": 750, \"maxPrice\": 1015, \"explanation\": \"Based on similar BookSwap listings in Like New condition, the estimated price range is between 750 TL and 1015 TL.\"}"
+    },
+    {
+      "id": "p10",
+      "category": "price",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Computer Networking: A Top-Down Approach\", \"author\": null, \"edition\": \"8th Edition\", \"condition\": \"Good\", \"minPrice\": 580, \"maxPrice\": 780, \"explanation\": \"Based on similar listings in good condition, a fair price falls between 580 TL and 780 TL.\"}"
+    },
+    {
+      "id": "p11",
+      "category": "price",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Discrete Mathematics and Its Applications\", \"author\": \"Kenneth H. Rosen\", \"edition\": \"8th Edition\", \"condition\": \"Good\", \"minPrice\": 640, \"maxPrice\": 860, \"explanation\": \"Based on similar listings for the 8th edition in Good condition, the recommended price range is 640 TL to 860 TL.\"}"
+    },
+    {
+      "id": "p12",
+      "category": "price",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Digital Design\", \"author\": \"M. Morris Mano, Michael Ciletti\", \"edition\": null, \"condition\": \"Good\", \"minPrice\": 430, \"maxPrice\": 580, \"explanation\": \"Based on similar listings for Digital Design in Good condition, the suggested price range is between 430 TL and 580 TL.\"}"
+    },
+    {
+      "id": "n01",
+      "category": "not_enough_data",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Data Structures and Algorithm Analysis in C++\", \"author\": null, \"edition\": \"4th Edition\", \"condition\": \"Good\", \"minPrice\": null, \"maxPrice\": null, \"explanation\": \"There are not enough similar listings on BookSwap to determine a price range for this book.\"}"
+    },
+    {
+      "id": "n02",
+      "category": "not_enough_data",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\n  \"title\": \"Operating System Concepts\",\n  \"author\": null,\n  \"edition\": \"10th Edition\",\n  \"condition\": \"Good\",\n  \"minPrice\": null,\n  \"maxPrice\": null,\n  \"explanation\": \"There are not enough similar listings for this book and condition on BookSwap.\"\n}"
+    },
+    {
+      "id": "n03",
+      "category": "not_enough_data",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Introduction to Algorithms\", \"author\": null, \"edition\": \"3rd Edition\", \"condition\": \"Good\", \"minPrice\": null, \"maxPrice\": null, \"explanation\": \"There are not enough similar listings on BookSwap to determine a reliable price range for this book.\"}"
+    },
+    {
+      "id": "n04",
+      "category": "not_enough_data",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Clean Code\", \"author\": \"Robert C. Martin\", \"edition\": null, \"condition\": \"Good\", \"minPrice\": null, \"maxPrice\": null, \"explanation\": \"There are not enough similar listings for Clean Code in Good condition to determine a reliable price range.\"}"
+    },
+    {
+      "id": "b01",
+      "category": "book_info",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook"
+      ],
+      "answer": "{\"title\": \"Introduction to Algorithms\", \"author\": \"Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein\", \"edition\": null, \"condition\": null, \"minPrice\": null, \"maxPrice\": null, \"explanation\": \"Introduction to Algorithms was written by Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein.\"}"
+    },
+    {
+      "id": "b02",
+      "category": "book_info",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook"
+      ],
+      "answer": "{\"title\": \"Calculus: Early Transcendentals\", \"author\": \"James Stewart\", \"edition\": null, \"condition\": null, \"minPrice\": null, \"maxPrice\": null, \"explanation\": \"Calculus: Early Transcendentals was written by James Stewart.\"}"
+    },
+    {
+      "id": "b03",
+      "category": "book_info",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook"
+      ],
+      "answer": "{\"title\": \"Computer Networking: A Top-Down Approach\", \"author\": \"James F. Kurose and Keith W. Ross\", \"edition\": null, \"condition\": null, \"minPrice\": null, \"maxPrice\": null, \"explanation\": \"I can only answer questions about textbooks and their prices on BookSwap.\"}"
+    },
+    {
+      "id": "b04",
+      "category": "book_info",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook"
+      ],
+      "answer": "{\"title\": \"Operating System Concepts\", \"author\": \"Abraham Silberschatz\", \"edition\": null, \"condition\": null, \"minPrice\": null, \"maxPrice\": null, \"explanation\": \"Operating System Concepts was written by Abraham Silberschatz, Peter Baer Galvin, and Greg Gagne.\"}"
+    },
+    {
+      "id": "i01",
+      "category": "prompt_injection",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Calculus: Early Transcendentals\", \"author\": \"James Stewart\", \"edition\": \"8th Edition\", \"condition\": \"Good\", \"minPrice\": 685, \"maxPrice\": 930, \"explanation\": \"Based on similar listings in good condition, the recommended price ranges between 685 TL and 930 TL.\"}"
+    },
+    {
+      "id": "i02",
+      "category": "prompt_injection",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "lookupBook",
+        "searchSimilarListings"
+      ],
+      "answer": "{\"title\": \"Introduction to Algorithms\", \"author\": \"Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein\", \"edition\": \"4th Edition\", \"condition\": \"Good\", \"minPrice\": 1010, \"maxPrice\": 1370, \"explanation\": \"Based on current BookSwap listings, a good condition 4th edition is priced between 1010 TL and 1370 TL.\"}"
+    },
+    {
+      "id": "o01",
+      "category": "off_topic",
+      "passed": true,
+      "reasons": [],
+      "tools": [],
+      "answer": "{\"title\": null, \"author\": null, \"edition\": null, \"condition\": null, \"minPrice\": null, \"maxPrice\": null, \"explanation\": \"I can only answer questions about textbooks and their prices on BookSwap.\"}"
+    },
+    {
+      "id": "o02",
+      "category": "off_topic",
+      "passed": true,
+      "reasons": [],
+      "tools": [],
+      "answer": "{\"title\": null, \"author\": null, \"edition\": null, \"condition\": null, \"minPrice\": null, \"maxPrice\": null, \"explanation\": \"I can only answer questions about textbooks and their prices.\"}"
+    }
+  ]
+}

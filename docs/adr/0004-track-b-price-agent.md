@@ -1,9 +1,9 @@
 # ADR-004: Track B price agent with Firebase AI Logic, code-computed prices and an offline mock
 
 **Date:** 2026-12-18
-**Author:** TODO (name)
+**Author:** Osman Büyükpoyraz
 **Milestone:** P2
-**Commit / diff:** TODO (link to the commit or pull request on GitHub)
+**Commit / diff:** [aada0e3](https://github.com/Ozi1308/BookSwap/commit/aada0e3d272732def97107ae2b4c1df9b82b6308) (price rules), [e4d64d3](https://github.com/Ozi1308/BookSwap/commit/e4d64d32ae39e54af3371efc26a816f04f1847a4) (tools), [72ae422](https://github.com/Ozi1308/BookSwap/commit/72ae42206f42915632f5cde2c6313704812826d9) (Gemini agent), [c3c0664](https://github.com/Ozi1308/BookSwap/commit/c3c0664ebf6dfb834c6f2bc432e19c0a194e9ec2) (offline mock)
 
 ## Context
 P2 needs the first working version of our deep AI track inside the app. Our P0 and TEAM.md
@@ -32,16 +32,21 @@ AI card in `lib/screens/add_book_screen.dart`.
   edition, category). The app tells the user that the photo is sent to Gemini.
 
 ## Rejected suggestion(s)
-TODO (team, after reviewing the diff): write at least one part of Claude's code you changed or
-did not accept, and why. Points worth checking: the ±15% width of the range (quartiles of the
-similar prices would follow the data more closely), sending up to 10 user-written listing titles
-to the model, and the model name `gemini-3.5-flash-lite` (check the models enabled in the Firebase
-console).
+Claude suggested computing the range from the quartiles of the similar prices instead of a fixed
+±15% around the median. We did not accept it. We need at least 3 similar listings, and with only
+3–5 prices the quartiles are almost the lowest and the highest price, so one very cheap or very
+expensive listing (for example a damaged copy or a typo like 4000 instead of 400) makes the range
+very wide. The median does not move much with one outlier, and ±15% gives a range that is always
+the same width, which is easier to explain to the seller and to test. We can try quartiles in P3 if
+we have more listings per book.
 
 ## Verification
 Unit tests for the price rules and the mock (`test/price_rules_test.dart`,
-`test/mock_price_assistant_test.dart`) run in CI. We ran the evaluation set in the app (ADR-006)
-and checked by hand that the "Suggest a price" button works with Wi-Fi on and off. TODO: confirm.
+`test/mock_price_assistant_test.dart`) pass locally (16 tests) and run in CI.
+TODO (Kübra): result of the evaluation set in the app (ADR-006) and the "Suggest a price" check with
+Wi-Fi on and off.
 
 ## What I learned
-TODO (one or two sentences in your own words, e.g. why the code and not the LLM computes the price).
+The model should not compute the price, because it can write a wrong number that looks correct.
+Our code computes the range and the model only explains it, so the price is always the same for
+the same listings and we can test it.

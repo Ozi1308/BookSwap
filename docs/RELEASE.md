@@ -23,8 +23,14 @@ cannot publish an update signed with the same key.
    ```
    flutter clean
    flutter pub get
-   flutter build apk --release
+   flutter build apk --release --dart-define=APP_CHECK_DEBUG_TOKEN=<registered token>
    ```
+   Gemini (Firebase AI Logic) only answers requests with a valid App Check
+   token. Until the app is on Google Play (Play Integrity), the release build
+   uses the App Check debug provider: create a new UUID, add it in the Firebase
+   console under App Check > Apps > bookswap (android) > Manage debug tokens,
+   and pass it with `--dart-define` as above. Never commit the token. Without it
+   the app still works, but price suggestions use the offline mode.
    Output: `build/app/outputs/flutter-apk/app-release.apk`.
 4. Check that it is signed with **our** key (not the debug key):
    ```

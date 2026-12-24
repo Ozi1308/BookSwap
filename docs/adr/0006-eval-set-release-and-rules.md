@@ -1,9 +1,9 @@
 # ADR-006: Track B evaluation set, signed release APK and the ownerId rule
 
 **Date:** 2026-12-18
-**Author:** Kübra Ercan
+**Author:** TODO (Kübra)
 **Milestone:** P2
-**Commit / diff:** TODO (link to the commit or pull request on GitHub)
+**Commit / diff:** [cad7b9e](https://github.com/Ozi1308/BookSwap/commit/cad7b9ec333423fad0d011f08735b5b9f80fdbd1) (ownerId rule), [881155c](https://github.com/Ozi1308/BookSwap/commit/881155c3a0d587e737ea015c381b6d91000f91b1) (release signing), [36660aa](https://github.com/Ozi1308/BookSwap/commit/36660aa59aa0298d9b0855d3799bc832bbb6c692) (CI)
 
 ## Context
 P2 also asks for a draft evaluation (Track B: at least 20 questions with expected answers and
@@ -29,10 +29,34 @@ signing configuration and the rule change.
   another user (the improvement noted in ADR-001).
 
 ## Rejected suggestion(s)
-Claude suggested building the signed release APK on GitHub Actions by storing our keystore and Firebase config files in GitHub Secrets. We rejected this and chose to build it locally instead, because managing secrets in CI adds extra risk and we wanted the signing key to stay on one laptop. We also switched `lookupBook` to Open Library instead of keeping keyless Google Books queries, since Google Books gave 0 daily requests without an API key.
+TODO (Kübra): Claude offered building the signed APK in GitHub Actions with the keystore and the
+Firebase files stored in GitHub Secrets. If you build locally, write why (e.g. fewer secrets to
+manage, and the keystore never leaves one laptop). Also add anything you changed in the
+evaluation cases.
 
 ## Verification
-The Track B evaluation passed 24/24 (100%) in `eval/results_p2.json` after switching `lookupBook` to Open Library. CI is green on `main`, and the updated Firestore rules (which stop an owner from changing `ownerId` on update) are published in the Firebase Console (`bookswap-cfbb3`). The signed release APK verification and link will be added as a comment by 2026-12-27.
+**Evaluation (run in the app on the Android emulator, 23 December, Zeynep Yalçın):**
+
+| Run | Pass rate | Finding |
+| --- | --- | --- |
+| 1 | 16 / 24 | 5 cases hit the Gemini free-tier rate limit (no answer), 3 real failures |
+| 2 | 20 / 24 | All 4 book-information cases failed: Google Books gives keyless requests a daily quota of 0 |
+| 3 | 24 / 24 | After switching `lookupBook` to Open Library |
+
+All answers are in `eval/results_p2.json` ([0e655f9](https://github.com/Ozi1308/BookSwap/commit/0e655f98d274293aed8b687764c2528f1edc256c)).
+Reading them shows two weak points the checks do not catch yet (p08: right price, wrong author;
+b03: right author, odd explanation); they are in the P3 plan.
+
+To make the evaluation run, two fixes were needed (Zeynep Yalçın):
+- [49fba43](https://github.com/Ozi1308/BookSwap/commit/49fba434ad3249c5567c6d3a23c4acb922fae725): Firebase App Check. Since November 2026
+  Firebase requires App Check for AI Logic; every Gemini request failed with "App Check token is
+  invalid". We use the App Check debug provider until the app is on Google Play.
+- [274244e](https://github.com/Ozi1308/BookSwap/commit/274244e82f3bc8c8e591855ba3d25a443a91f7d6): `lookupBook` uses Open Library instead
+  of Google Books, which needs an API key that we do not want in the app.
+
+CI is green on every P2 push. TODO (Kübra): the new rules are published in the Firebase console
+(screenshot). TODO: `apksigner verify --print-certs` shows our certificate and the release APK
+installs on the emulator (APK link may be added until 27 December).
 
 ## What I learned
-I learned that updating `firestore.rules` in the repository is not enough on its own; we also have to publish the rules in the Firebase Console so the protection is actually active. I also saw that keeping the signing key local is simpler and safer than putting it in CI secrets, and that external API limits (like Google Books without a key) can break our evaluation tests even when the AI logic works fine.
+TODO (Kübra, your own words).
