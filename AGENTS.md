@@ -12,7 +12,8 @@ Cursor, …) how to work in this repository. Humans: see `README.md` and `TEAM.m
   `ChatThreadController` (one open chat).
 - `lib/chat/` — buyer-seller chat. `chat_logic.dart` is pure Dart (models, ids, validation);
   `chat_repository.dart` reads and writes `chats/{bookId_buyerId}` and its `messages`.
-- `lib/screens/` — one file per screen.
+- `lib/books/listing_logic.dart` — pure Dart listing logic: search and who can mark as sold.
+- `lib/screens/` — one file per screen. `lib/widgets/` — widgets used by more than one screen.
 - `lib/ai/` — AI code. `price_rules.dart` is pure Dart (no Flutter, no Firebase) and holds the
   price logic; `price_agent.dart` is the Gemini tool-calling agent; `book_tools.dart` the two tools;
   `mock_price_assistant.dart` the offline fallback; `condition_classifier.dart` the on-device
