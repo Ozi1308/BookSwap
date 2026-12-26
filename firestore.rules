@@ -20,5 +20,64 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function validText(t) {
+      return t is string && t.size() >= 1 && t.size() <= 1000
+        && t.trim().size() > 0;
+    }
+
+    // Chats: only the buyer and the seller. No deletes.
+    match /chats/{chatId} {
+      function validNewChat() {
+        let d = request.resource.data;
+        let book = get(/databases/$(database)/documents/books/$(d.bookId)).data;
+        return d.keys().hasOnly(['bookId', 'bookTitle', 'sellerId', 'buyerId',
+                                 'participants', 'lastMessage', 'updatedAt'])
+          && d.buyerId == request.auth.uid
+          && chatId == d.bookId + '_' + request.auth.uid
+          && d.sellerId == book.ownerId
+          && d.sellerId != d.buyerId
+          && d.bookTitle == book.title
+          && d.participants == [d.sellerId, d.buyerId]
+          && validText(d.lastMessage)
+          && d.updatedAt == request.time;
+      }
+
+      // A buyer may check their own chat id before the chat exists.
+      allow get: if signedIn() && (
+        (resource == null && chatId.matches('.*_' + request.auth.uid))
+        || (resource != null && request.auth.uid in resource.data.participants));
+      allow list: if signedIn()
+        && request.auth.uid in resource.data.participants;
+      allow create: if signedIn() && validNewChat();
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['lastMessage', 'updatedAt'])
+        && validText(request.resource.data.lastMessage)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        function chatPath() {
+          return /databases/$(database)/documents/chats/$(chatId);
+        }
+        allow read: if signedIn()
+          && request.auth.uid in get(chatPath()).data.participants;
+        // getAfter sees a chat created or updated in the same batch.
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['senderId', 'text', 'createdAt'])
+          && request.resource.data.senderId == request.auth.uid
+          && validText(request.resource.data.text)
+          && request.resource.data.createdAt == request.time
+          && request.auth.uid in getAfter(chatPath()).data.participants
+          && getAfter(chatPath()).data.lastMessage == request.resource.data.text
+          && getAfter(chatPath()).data.updatedAt == request.time;
+        allow update, delete: if false;
+      }
+    }
   }
 }
