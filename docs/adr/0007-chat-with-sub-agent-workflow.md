@@ -56,4 +56,4 @@ implementer, the reviewer and the tester, and not to commit. The full session is
   saw the reply. Names show as "Seller M9M2" / "Buyer EnA2".
 
 ## What I learned
-TODO (Zeynep, your own words).
+I learned that using different sub-agents makes the development process more organized because each agent has a different responsibility. I also learned that security rules are very important because they control who can access and modify the data. Planning and reviewing the work before implementation helps prevent mistakes and privacy problems.
