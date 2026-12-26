@@ -62,3 +62,6 @@ assets/models/smoke_test_*
 android/key.properties
 *.jks
 *.keystore
+
+# Android build output
+/android/build/

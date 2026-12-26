@@ -31,6 +31,14 @@ COMP 205 term project – BookSwap: second-hand textbooks with an AI price guide
   Firebase console: delete the `chats/{chatId}` document **and** its `messages` subcollection.
   Firestore's offline cache may keep chats on the device after sign-out.
 
+## Features (search and sold listings)
+- **Search:** the box on the home screen filters the listings by title or author while typing
+  (`lib/books/listing_logic.dart`).
+- **Mark as sold:** the owner can mark a listing as sold on the book details page. It sets `sold` and
+  `soldAt`, shows a "Sold" label and hides "Message seller". It cannot be undone in the app.
+- **Publish the rules first:** `firestore.rules` now checks `sold` and `soldAt`, so publish it in the
+  Firebase console.
+
 ## AI tracks
 Our team has 4 members, so both tracks are deep (see `docs/data_plan.md`):
 - **Deep track A (own model):** condition classifier (Like New / Good / Fair) from photos of the book, running on the phone.

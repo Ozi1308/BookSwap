@@ -2,6 +2,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+const String kMarkAsSoldError =
+    'Could not mark this book as sold. Please try again.';
+
 class BookListing {
   final String id;
   final String title;
@@ -10,6 +13,7 @@ class BookListing {
   final String condition;
   final double price;
   final String ownerId;
+  final bool sold;
 
   BookListing({
     required this.id,
@@ -19,6 +23,7 @@ class BookListing {
     required this.condition,
     required this.price,
     required this.ownerId,
+    this.sold = false,
   });
 
   factory BookListing.fromDoc(DocumentSnapshot doc) {
@@ -35,8 +40,20 @@ class BookListing {
       condition: (data['condition'] ?? 'Good').toString(),
       price: rawPrice is num ? rawPrice.toDouble() : 0.0,
       ownerId: (data['ownerId'] ?? '').toString(),
+      sold: data['sold'] == true,
     );
   }
+
+  BookListing asSold() => BookListing(
+        id: id,
+        title: title,
+        author: author,
+        edition: edition,
+        condition: condition,
+        price: price,
+        ownerId: ownerId,
+        sold: true,
+      );
 }
 
 class BookProvider extends ChangeNotifier {
@@ -156,6 +173,24 @@ class BookProvider extends ChangeNotifier {
     } finally {
       _setLoading(false);
     }
+  }
+
+  /// Returns false if the server refused the write. While offline it completes
+  /// only after the phone reconnects.
+  Future<bool> markAsSold(String bookId) async {
+    try {
+      await _firestore.collection('books').doc(bookId).update(<String, dynamic>{
+        'sold': true,
+        'soldAt': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {
+      return false;
+    }
+    _books = [
+      for (final book in _books) book.id == bookId ? book.asSold() : book,
+    ];
+    notifyListeners();
+    return true;
   }
 
   BookListing? findBookById(String id) {
