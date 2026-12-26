@@ -20,7 +20,7 @@ AI card in `lib/screens/add_book_screen.dart`.
 ## Decision
 - Gemini is called with **Firebase AI Logic** (Gemini Developer API) from the app; no API key is
   in the repository or the app code.
-- The agent has two tools: `lookupBook` (Google Books) and `searchSimilarListings` (our
+- The agent has two tools: `lookupBook` (Open Library, first Google Books, see ADR-006) and `searchSimilarListings` (our
   listings). **The price range is computed by our code** (median of condition-adjusted prices,
   ±15%, at least 3 similar listings, as promised in P0). The model only explains it, and the app
   shows the range from the tool result, not the number the model writes.
@@ -43,8 +43,10 @@ we have more listings per book.
 ## Verification
 Unit tests for the price rules and the mock (`test/price_rules_test.dart`,
 `test/mock_price_assistant_test.dart`) pass locally (16 tests) and run in CI.
-TODO (Kübra): result of the evaluation set in the app (ADR-006) and the "Suggest a price" check with
-Wi-Fi on and off.
+Zeynep ran the 24 evaluation cases in the app: 16/24 in the first run, 20/24 in the second and 24/24
+after `lookupBook` was changed to Open Library (ADR-006). The "Suggest a price" button was checked in the
+app in both cases. With Gemini it called both tools. When Gemini was not available the app said so and
+used the offline mode: there was only 1 similar listing, so it gave no price range, as we wanted.
 
 ## What I learned
 The model should not compute the price, because it can write a wrong number that looks correct.
