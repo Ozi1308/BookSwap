@@ -15,6 +15,11 @@ class HomeScreen extends StatelessWidget {
         title: const Text('BookSwap Listings'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.chat_bubble_outline),
+            tooltip: 'My chats',
+            onPressed: () => context.push('/chats'),
+          ),
+          IconButton(
             icon: const Icon(Icons.fact_check),
             tooltip: 'AI evaluation',
             onPressed: () => context.push('/ai-eval'),
