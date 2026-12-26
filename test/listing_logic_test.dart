@@ -46,4 +46,16 @@ void main() {
       expect(matches('YALIN', author: 'Yalın'), isTrue);
     });
   });
+
+  test('canMarkAsSold only for the owner of an unsold listing', () {
+    bool can(String? uid, {String ownerId = 'owner', bool sold = false}) =>
+        canMarkAsSold(uid: uid, ownerId: ownerId, sold: sold);
+
+    expect(can('owner'), isTrue);
+    expect(can('owner', sold: true), isFalse);
+    expect(can('other'), isFalse);
+    expect(can(null), isFalse);
+    // BookListing.fromDoc turns a missing ownerId into an empty one.
+    expect(can('', ownerId: ''), isFalse);
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bookswap/providers/book_provider.dart';
 import 'package:flutter/foundation.dart';
 
@@ -5,7 +7,13 @@ import 'package:flutter/foundation.dart';
 /// screen tests use this one.
 class FakeBookProvider extends ChangeNotifier implements BookProvider {
   @override
-  final List<BookListing> books;
+  List<BookListing> books;
+
+  /// The ids passed to [markAsSold].
+  final List<String> markedAsSold = <String>[];
+
+  /// Set this to delay or refuse [markAsSold]. By default it succeeds.
+  Completer<bool>? markAsSoldResult;
 
   FakeBookProvider([this.books = const <BookListing>[]]);
 
@@ -47,6 +55,18 @@ class FakeBookProvider extends ChangeNotifier implements BookProvider {
     required double price,
   }) async =>
       false;
+
+  @override
+  Future<bool> markAsSold(String bookId) async {
+    markedAsSold.add(bookId);
+    final saved = await (markAsSoldResult?.future ?? Future.value(true));
+    if (!saved) return false;
+    books = [
+      for (final book in books) book.id == bookId ? book.asSold() : book,
+    ];
+    notifyListeners();
+    return true;
+  }
 }
 
 BookListing testBook({
@@ -54,6 +74,7 @@ BookListing testBook({
   required String ownerId,
   String title = 'Digital Design',
   String author = 'Mano',
+  bool sold = false,
 }) =>
     BookListing(
       id: id,
@@ -63,4 +84,5 @@ BookListing testBook({
       condition: 'Good',
       price: 500,
       ownerId: ownerId,
+      sold: sold,
     );

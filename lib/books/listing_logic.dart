@@ -19,3 +19,12 @@ bool matchesSearch({
 /// would not find "İstanbul".
 String _foldCase(String text) =>
     text.replaceAll('İ', 'i').replaceAll('ı', 'i').toLowerCase();
+
+/// Only the signed-in owner can mark a listing as sold, and only once.
+/// firestore.rules checks the owner again.
+bool canMarkAsSold({
+  required String? uid,
+  required String ownerId,
+  required bool sold,
+}) =>
+    uid != null && uid.isNotEmpty && uid == ownerId && !sold;
