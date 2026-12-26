@@ -5,12 +5,14 @@ service cloud.firestore {
     // Textbook listings: any signed-in user can read and create their own listing;
     // only the owner can update or delete it.
     match /books/{bookId} {
-      // Marking as sold changes only these two fields, uses the server time and
-      // cannot be undone. Other edits must leave both fields alone.
+      // Marking as sold changes only these two fields, uses the server time, and
+      // works once: it cannot be undone or repeated. Other edits must leave both
+      // fields alone.
       function validSoldChange() {
         let changed = request.resource.data.diff(resource.data).affectedKeys();
         return !changed.hasAny(['sold', 'soldAt'])
-          || (changed.hasOnly(['sold', 'soldAt'])
+          || (resource.data.get('sold', false) != true
+              && changed.hasOnly(['sold', 'soldAt'])
               && request.resource.data.sold == true
               && request.resource.data.soldAt == request.time);
       }
