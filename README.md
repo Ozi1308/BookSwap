@@ -43,6 +43,7 @@ Our team has 4 members, so both tracks are deep (see `docs/data_plan.md`):
 - [ADR-004: Track B price agent with Firebase AI Logic](docs/adr/0004-track-b-price-agent.md)
 - [ADR-005: Track A pipeline and on-device inference](docs/adr/0005-track-a-condition-classifier.md)
 - [ADR-006: Evaluation set, signed release APK and the ownerId rule](docs/adr/0006-eval-set-release-and-rules.md)
+- [ADR-007: Buyer-seller chat, built with a sub-agent workflow](docs/adr/0007-chat-with-sub-agent-workflow.md)
 
 ## Team Members
 - Osman Büyükpoyraz
