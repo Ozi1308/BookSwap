@@ -1,15 +1,20 @@
 ﻿import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'chat/chat_repository.dart';
 import 'firebase_options.dart';
 import 'providers/book_provider.dart';
+import 'providers/chat_provider.dart';
 import 'screens/add_book_screen.dart';
 import 'screens/ai_eval_screen.dart';
 import 'screens/book_detail_screen.dart';
+import 'screens/chat_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/my_chats_screen.dart';
 
 const String _appCheckDebugToken = String.fromEnvironment(
   'APP_CHECK_DEBUG_TOKEN',
@@ -39,8 +44,20 @@ class BookSwapApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<BookProvider>(
-      create: (_) => BookProvider(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<BookProvider>(create: (_) => BookProvider()),
+        Provider<ChatRepository>(create: (_) => FirestoreChatRepository()),
+        ChangeNotifierProvider<ChatProvider>(
+          create: (context) => ChatProvider(
+            repository: context.read<ChatRepository>(),
+            uidChanges: FirebaseAuth.instance
+                .authStateChanges()
+                .map((user) => user?.uid),
+            initialUid: FirebaseAuth.instance.currentUser?.uid,
+          ),
+        ),
+      ],
       child: Builder(
         builder: (context) {
           final bookProvider = context.read<BookProvider>();
@@ -76,6 +93,17 @@ class BookSwapApp extends StatelessWidget {
                 builder: (context, state) {
                   final id = state.pathParameters['id'] ?? '';
                   return BookDetailScreen(bookId: id);
+                },
+              ),
+              GoRoute(
+                path: '/chats',
+                builder: (context, state) => const MyChatsScreen(),
+              ),
+              GoRoute(
+                path: '/chats/:chatId',
+                builder: (context, state) {
+                  final chatId = state.pathParameters['chatId'] ?? '';
+                  return ChatScreen(chatId: chatId);
                 },
               ),
             ],

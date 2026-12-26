@@ -21,6 +21,16 @@ COMP 205 term project – BookSwap: second-hand textbooks with an AI price guide
   ✓ button on the home screen (`/ai-eval`).
 - **Release:** signed APK, see `docs/RELEASE.md`.
 
+## Features (chat)
+- "Message seller" on the book details page, a "My chats" list (home screen) and a chat screen
+  (`lib/chat/`, `chat_provider.dart`, `my_chats_screen.dart`, `chat_screen.dart`). Only the buyer
+  and the seller can read a chat, and chat messages are never sent to Gemini.
+- **Publish the rules first:** chat works only after `firestore.rules` is published in the Firebase
+  console.
+- **Privacy (KVKK):** the app cannot delete chats. The team handles deletion requests by hand in the
+  Firebase console: delete the `chats/{chatId}` document **and** its `messages` subcollection.
+  Firestore's offline cache may keep chats on the device after sign-out.
+
 ## AI tracks
 Our team has 4 members, so both tracks are deep (see `docs/data_plan.md`):
 - **Deep track A (own model):** condition classifier (Like New / Good / Fair) from photos of the book, running on the phone.

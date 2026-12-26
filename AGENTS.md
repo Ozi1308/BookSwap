@@ -6,8 +6,12 @@ Cursor, …) how to work in this repository. Humans: see `README.md` and `TEAM.m
 
 ## Project map
 - `lib/main.dart` — Firebase init, App Check, routes (`go_router`): `/login`, `/home`, `/add-book`,
-  `/book/:id`, `/ai-eval`.
+  `/book/:id`, `/ai-eval`, `/chats`, `/chats/:chatId`.
 - `lib/providers/book_provider.dart` — state (`Provider` + `ChangeNotifier`): auth, listings, errors.
+- `lib/providers/chat_provider.dart` — chat state: `ChatProvider` (user and chat list) and
+  `ChatThreadController` (one open chat).
+- `lib/chat/` — buyer-seller chat. `chat_logic.dart` is pure Dart (models, ids, validation);
+  `chat_repository.dart` reads and writes `chats/{bookId_buyerId}` and its `messages`.
 - `lib/screens/` — one file per screen.
 - `lib/ai/` — AI code. `price_rules.dart` is pure Dart (no Flutter, no Firebase) and holds the
   price logic; `price_agent.dart` is the Gemini tool-calling agent; `book_tools.dart` the two tools;
