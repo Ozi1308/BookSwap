@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../books/listing_logic.dart';
 import '../providers/book_provider.dart';
+import '../widgets/sold_label.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -125,7 +126,13 @@ class _BookTile extends StatelessWidget {
       subtitle: Text(
         '${book.author} · ${book.edition.isEmpty ? 'Standard' : book.edition} · ${book.condition}',
       ),
-      trailing: Text('${book.price.toStringAsFixed(0)} TL'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (book.sold) ...[const SoldLabel(), const SizedBox(width: 8)],
+          Text('${book.price.toStringAsFixed(0)} TL'),
+        ],
+      ),
       onTap: () => context.push('/book/${book.id}'),
     );
   }

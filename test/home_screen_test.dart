@@ -56,6 +56,21 @@ void main() {
     expect(find.text('Calculus'), findsOneWidget);
   });
 
+  testWidgets('shows "Sold" only on sold listings', (tester) async {
+    await openHome(tester, [
+      ...books,
+      testBook(id: 'book_3', ownerId: 'seller', title: 'Physics', sold: true),
+    ]);
+    expect(find.text('Sold'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Physics'),
+        matching: find.text('Sold'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('has no search box without listings', (tester) async {
     await openHome(tester, const []);
     expect(
