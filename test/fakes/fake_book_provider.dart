@@ -49,11 +49,16 @@ class FakeBookProvider extends ChangeNotifier implements BookProvider {
       false;
 }
 
-BookListing testBook({String id = 'book_1', required String ownerId}) =>
+BookListing testBook({
+  String id = 'book_1',
+  required String ownerId,
+  String title = 'Digital Design',
+  String author = 'Mano',
+}) =>
     BookListing(
       id: id,
-      title: 'Digital Design',
-      author: 'Mano',
+      title: title,
+      author: author,
       edition: '6th',
       condition: 'Good',
       price: 500,
