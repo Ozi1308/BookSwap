@@ -2,6 +2,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../books/listing_logic.dart';
+import '../notifications/push_registration.dart';
 import '../providers/book_provider.dart';
 import '../widgets/sold_label.dart';
 
@@ -57,6 +58,8 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: const Icon(Icons.logout),
             tooltip: 'Sign out',
             onPressed: () async {
+              // Null in screen tests.
+              await context.read<PushRegistration?>()?.unregister();
               await provider.signOut();
               if (context.mounted) {
                 context.go('/login');
