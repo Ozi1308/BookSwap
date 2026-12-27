@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'chat/chat_repository.dart';
 import 'firebase_options.dart';
+import 'notifications/push_listener.dart';
+import 'notifications/push_registration.dart';
+import 'notifications/push_service.dart';
 import 'providers/book_provider.dart';
 import 'providers/chat_provider.dart';
 import 'screens/add_book_screen.dart';
@@ -57,68 +60,101 @@ class BookSwapApp extends StatelessWidget {
             initialUid: FirebaseAuth.instance.currentUser?.uid,
           ),
         ),
+        Provider<PushRegistration>(
+          create: (_) => PushRegistration(
+            service: FirebasePushService(),
+            store: FirestorePushTokenStore(),
+            uidChanges: FirebaseAuth.instance
+                .authStateChanges()
+                .map((user) => user?.uid),
+            initialUid: FirebaseAuth.instance.currentUser?.uid,
+          ),
+          dispose: (_, push) => push.dispose(),
+        ),
       ],
-      child: Builder(
-        builder: (context) {
-          final bookProvider = context.read<BookProvider>();
+      child: const BookSwapView(),
+    );
+  }
+}
 
-          final router = GoRouter(
-            initialLocation: '/login',
-            redirect: (context, state) {
-              final loggedIn = bookProvider.currentUser != null;
-              final onLogin = state.matchedLocation == '/login';
-              if (!loggedIn && !onLogin) return '/login';
-              if (loggedIn && onLogin) return '/home';
-              return null;
-            },
-            routes: <RouteBase>[
-              GoRoute(
-                path: '/login',
-                builder: (context, state) => const LoginScreen(),
-              ),
-              GoRoute(
-                path: '/home',
-                builder: (context, state) => const HomeScreen(),
-              ),
-              GoRoute(
-                path: '/add-book',
-                builder: (context, state) => const AddBookScreen(),
-              ),
-              GoRoute(
-                path: '/ai-eval',
-                builder: (context, state) => const AiEvalScreen(),
-              ),
-              GoRoute(
-                path: '/book/:id',
-                builder: (context, state) {
-                  final id = state.pathParameters['id'] ?? '';
-                  return BookDetailScreen(bookId: id);
-                },
-              ),
-              GoRoute(
-                path: '/chats',
-                builder: (context, state) => const MyChatsScreen(),
-              ),
-              GoRoute(
-                path: '/chats/:chatId',
-                builder: (context, state) {
-                  final chatId = state.pathParameters['chatId'] ?? '';
-                  return ChatScreen(chatId: chatId);
-                },
-              ),
-            ],
-          );
+/// The app without its Firebase providers, so the integration test can run it
+/// with fakes.
+class BookSwapView extends StatefulWidget {
+  const BookSwapView({super.key});
 
-          return MaterialApp.router(
-            title: 'BookSwap',
-            theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
-              useMaterial3: true,
-            ),
-            routerConfig: router,
-          );
-        },
+  @override
+  State<BookSwapView> createState() => _BookSwapViewState();
+}
+
+class _BookSwapViewState extends State<BookSwapView> {
+  late final GoRouter _router = _buildRouter(context.read<BookProvider>());
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  static GoRouter _buildRouter(BookProvider bookProvider) {
+    return GoRouter(
+      initialLocation: '/login',
+      redirect: (context, state) {
+        final loggedIn = bookProvider.currentUser != null;
+        final onLogin = state.matchedLocation == '/login';
+        if (!loggedIn && !onLogin) return '/login';
+        if (loggedIn && onLogin) return '/home';
+        return null;
+      },
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/login',
+          builder: (context, state) => const LoginScreen(),
+        ),
+        GoRoute(
+          path: '/home',
+          builder: (context, state) => const HomeScreen(),
+        ),
+        GoRoute(
+          path: '/add-book',
+          builder: (context, state) => const AddBookScreen(),
+        ),
+        GoRoute(
+          path: '/ai-eval',
+          builder: (context, state) => const AiEvalScreen(),
+        ),
+        GoRoute(
+          path: '/book/:id',
+          builder: (context, state) {
+            final id = state.pathParameters['id'] ?? '';
+            return BookDetailScreen(bookId: id);
+          },
+        ),
+        GoRoute(
+          path: '/chats',
+          builder: (context, state) => const MyChatsScreen(),
+        ),
+        GoRoute(
+          path: '/chats/:chatId',
+          builder: (context, state) {
+            final chatId = state.pathParameters['chatId'] ?? '';
+            return ChatScreen(chatId: chatId);
+          },
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      title: 'BookSwap',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
+        useMaterial3: true,
       ),
+      routerConfig: _router,
+      builder: (context, child) =>
+          PushListener(router: _router, child: child ?? const SizedBox()),
     );
   }
 }
