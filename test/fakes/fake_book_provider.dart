@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bookswap/providers/book_provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 /// The real BookProvider reads FirebaseAuth.instance when it is created, so
@@ -18,7 +19,7 @@ class FakeBookProvider extends ChangeNotifier implements BookProvider {
   FakeBookProvider([this.books = const <BookListing>[]]);
 
   @override
-  Null get currentUser => null;
+  User? currentUser;
 
   @override
   bool get isLoading => false;
