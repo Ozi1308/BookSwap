@@ -47,9 +47,12 @@ dependencies:
   image: ^4.5.0
   image_picker: ^1.2.0
   flutter_litert: ^4.5.0
+  firebase_messaging: ^17.2.0
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
