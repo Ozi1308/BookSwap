@@ -39,9 +39,9 @@ file agreed with the Keras model on 20/20 images. As expected for random images,
 the same as the baseline, so these numbers are not results.
 
 The app builds and runs with the classifier code but without a model file: the listing form
-opens and works normally (checked on the Android emulator on 23 December, Zeynep Yalçın).Photo collection is planned across all four team members,
-aiming for ~30–45 unique books (10–15 per class: Like New, Good, Fair) from personal shelves and campus, 
-with 3–4 photos per book (~100–150 labeled images) under agreed labeling criteria by January 3, 2027, and the real results will be added after training.
+opens and works normally (checked on the Android emulator on 23 December, Zeynep Yalçın). Photo collection is planned across all four team members,
+aiming for ~55-60 unique books (10–15 per class: Like New, Good, Fair) from personal shelves and campus, 
+with 3–4 photos per book (~200-240 labeled images) under agreed labeling criteria by January 3, 2027, and the real results will be added after training.
  
 ## What I learned
 Splitting by book prevents data leakage: if photos of the same book appeared in both train and test sets, the model would recognize
