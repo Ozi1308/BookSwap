@@ -3,6 +3,7 @@
 **Date:** 2026-12-26
 **Author:** Kübra Ercan
 **Milestone:** P3
+**Commit / diff:** COMMIT_LINK
 
 ## Context
 
@@ -22,9 +23,11 @@ The rules in `firestore.rules` keep `ownerId` immutable on `/books/{bookId}`, en
 
 Storing the release keystore or `android/key.properties` in GitHub Actions Secrets to automate APK signing in CI was rejected because secret management increases exposure risk for a single-laptop signing workflow.
 
+Claude also suggested removing `ownerEmail` from listings because other signed-in users can read it. We did not do this in P3, because the app already uses this field and changing it just before the code freeze could break listings. We documented it as a known limitation.
+
 ## Verification
 
-We confirmed that `firestore.rules` matches the rules published in Firebase Console (`bookswap-cfbb3`) and reviewed `docs/security-kvkk.md` alongside the P3 checklist. For the P3 release APK, we plan to verify the signature locally with `apksigner verify --print-certs` after merging the remaining P3 changes.
+We confirmed that `firestore.rules` matches the rules published in Firebase Console (`bookswap-cfbb3`) and reviewed `docs/security-kvkk.md` alongside the P3 checklist. We built the P3 release APK and verified with `apksigner verify --print-certs` that it is signed with `CN=BookSwap Team 07`.
 
 ## What I learned
 

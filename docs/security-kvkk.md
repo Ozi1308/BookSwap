@@ -2,19 +2,23 @@
 
 **Project:** BookSwap (`bookswap-cfbb3`, Flutter + Firebase)  
 **Author:** Kübra Ercan  
-**Date:** 2026-12-26
+**Date:** 2026-12-31 (drafted 2026-12-26)
 
-## 1. Access Control & Firestore Security Rules
-- **Textbook listings (`/books/{bookId}`):** Signed-in users can read listings and create their own (`ownerId == request.auth.uid`). Updates and deletes are restricted to the owner. Owners cannot transfer ownership by changing `ownerId`. Marking a listing as sold (`sold: true`, `soldAt: request.time`) is one-way and cannot be undone or repeated; new listings cannot set `sold` or `soldAt` on creation.
-- **User profiles (`/users/{userId}`):** Restricted to the authenticated owner (`request.auth.uid == userId`).
-- **Chats & messages (`/chats/{chatId}`, `/messages/{messageId}`):** Accessible only to the buyer and seller listed in `participants`. Messages cannot be updated or deleted, and batch writes enforce that `lastMessage` and `updatedAt` stay consistent with each created message via `getAfter()`.
+## 1. Who can access what (Firestore rules)
+- **Listings (`/books`):** Signed-in users can read all listings. A user can create a listing only in their own name, and only the owner can update or delete it. The owner ID cannot be changed. "Sold" can be set only once and cannot be undone.
+- **User profiles (`/users`):** Each user can access only their own document.
+- **Chats and messages:** Only the buyer and the seller of a chat can access it. Messages cannot be edited or deleted.
 
-## 2. App Check, API Keys & Release Signing
-- **Firebase App Check:** Protects Firebase AI Logic (Gemini) requests. The debug provider is used temporarily during development until Play Store rollout.
-- **External APIs:** `lookupBook` uses Open Library instead of keyless Google Books queries, avoiding embedded privileged API keys in the client app.
-- **Release Signing:** The release keystore and `android/key.properties` stay local and are excluded from Git. No signing keys or Firebase secret files are stored in GitHub Actions Secrets.
+## 2. Keys and app protection
+- **App Check:** Only requests with a valid App Check token can use Gemini. We use the debug provider until the app is on Google Play. The release APK contains a debug token that could be extracted, so we will delete it after grading.
+- **No secret keys in Git:** Firebase config files, `.env`, `key.properties` and the keystore are not committed. The APK is signed locally.
+- **Book lookup:** Open Library needs no API key.
 
-## 3. KVKK & Data Minimization
-- **Data Minimization:** Only data required for authentication, textbook listings, and buyer-seller messaging is stored.
-- **Retention & Deletion:** Account/listing deletion flows should be defined before public release. FCM device tokens (to be added by Osman) should be cleared on sign-out or token refresh and stored under owner-protected paths.
-- **Third-Party Processors:** Firebase/Google Cloud (Auth, Firestore, AI Logic) and Open Library usage are documented clearly for transparency.
+## 3. Personal data (KVKK)
+- **What we store:** account data, listings, chat messages and notification tokens.
+- **Seller email (`ownerEmail`):** It is stored on listings, so other signed-in users can read it. This is a known limitation; it should be removed before a public release.
+- **Data sent to Gemini:** A cover photo chosen by the user is sent to Google Gemini to read the title, author and edition. The price agent receives only title, edition, condition and price.
+- **Condition photos:** Track A photos are not committed to Git or sent to generative AI services. The condition model runs on the phone.
+- **Notifications:** The app asks for permission and stores the token in `users/{uid}.fcmTokens`. It is removed on sign-out. No server sends notifications yet.
+- **Third parties:** Google Firebase (Auth, Firestore, AI Logic, FCM) and Open Library.
+- **Before a public release:** privacy notice and consent (including data processed outside Turkey), and account and data deletion.
