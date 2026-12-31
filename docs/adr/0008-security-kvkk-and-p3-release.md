@@ -3,7 +3,7 @@
 **Date:** 2026-12-26
 **Author:** Kübra Ercan
 **Milestone:** P3
-**Commit / diff:** COMMIT_LINK
+**Commit / diff:** [e58fa57](https://github.com/Ozi1308/BookSwap/commit/e58fa5786c5d274f284dd095f0aa4f7252fc2014)
 
 ## Context
 
